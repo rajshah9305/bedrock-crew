@@ -1,4 +1,4 @@
-import { TrendingUp, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
 const Analytics = () => {
@@ -25,19 +25,19 @@ const Analytics = () => {
   const maxVal = Math.max(...weekData.map(d => d.value));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <div className="animate-fade-in">
-        <h1 className="text-2xl font-bold tracking-tight">Analytics</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Performance metrics and insights</p>
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight">Analytics</h1>
+        <p className="text-xs md:text-sm text-muted-foreground mt-0.5">Performance metrics and insights</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         {metrics.map((m, i) => (
-          <Card key={m.label} className="p-5 glass hover:shadow-elevated transition-all animate-fade-in-up" style={{ animationDelay: `${i * 80}ms`, animationFillMode: "backwards" }}>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{m.label}</p>
+          <Card key={m.label} className="p-4 glass hover:shadow-elevated transition-all animate-fade-in-up" style={{ animationDelay: `${i * 80}ms`, animationFillMode: "backwards" }}>
+            <p className="text-[10px] md:text-xs font-semibold text-muted-foreground uppercase tracking-wider">{m.label}</p>
             <div className="flex items-end justify-between mt-2">
-              <p className="text-3xl font-extrabold tracking-tight">{m.value}</p>
-              <span className="text-xs font-bold text-success flex items-center gap-0.5 bg-success/10 px-1.5 py-0.5 rounded-md">
+              <p className="text-2xl md:text-3xl font-extrabold tracking-tight">{m.value}</p>
+              <span className="text-[10px] font-bold text-success flex items-center gap-0.5 bg-success/10 px-1.5 py-0.5 rounded-md">
                 <ArrowUpRight className="h-3 w-3" />{m.change}
               </span>
             </div>
@@ -46,12 +46,11 @@ const Analytics = () => {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-5">
-        {/* Agent Performance */}
-        <Card className="lg:col-span-3 p-5 glass hover:shadow-elevated transition-all animate-fade-in-up" style={{ animationDelay: "320ms", animationFillMode: "backwards" }}>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-5">Agent Performance</h3>
-          <div className="space-y-5">
+        <Card className="lg:col-span-3 p-4 md:p-5 glass hover:shadow-elevated transition-all animate-fade-in-up" style={{ animationDelay: "320ms", animationFillMode: "backwards" }}>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">Agent Performance</h3>
+          <div className="space-y-4">
             {agents.map((agent) => (
-              <div key={agent.name} className="space-y-2.5">
+              <div key={agent.name} className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-bold">{agent.name}</span>
                   <span className="text-[10px] font-semibold text-muted-foreground bg-secondary px-2 py-0.5 rounded-md">{agent.tasks} tasks</span>
@@ -79,20 +78,19 @@ const Analytics = () => {
           </div>
         </Card>
 
-        {/* Weekly Chart */}
-        <Card className="lg:col-span-2 p-5 glass hover:shadow-elevated transition-all animate-fade-in-up" style={{ animationDelay: "400ms", animationFillMode: "backwards" }}>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-5">Weekly Activity</h3>
-          <div className="flex items-end gap-2 h-44">
+        <Card className="lg:col-span-2 p-4 md:p-5 glass hover:shadow-elevated transition-all animate-fade-in-up" style={{ animationDelay: "400ms", animationFillMode: "backwards" }}>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">Weekly Activity</h3>
+          <div className="flex items-end gap-1.5 h-40">
             {weekData.map((d) => (
-              <div key={d.day} className="flex-1 flex flex-col items-center gap-1.5">
-                <span className="text-[10px] font-bold text-primary">{d.value}</span>
-                <div className="w-full bg-secondary rounded-lg overflow-hidden" style={{ height: "100%" }}>
+              <div key={d.day} className="flex-1 flex flex-col items-center gap-1">
+                <span className="text-[9px] font-bold text-primary">{d.value}</span>
+                <div className="w-full flex flex-col justify-end h-28">
                   <div
-                    className="w-full bg-gradient-hero rounded-lg transition-all hover:opacity-80"
-                    style={{ height: `${(d.value / maxVal) * 100}%`, marginTop: "auto" }}
+                    className="w-full bg-gradient-hero rounded-md transition-all hover:opacity-80"
+                    style={{ height: `${(d.value / maxVal) * 100}%` }}
                   />
                 </div>
-                <span className="text-[10px] font-semibold text-muted-foreground">{d.day}</span>
+                <span className="text-[9px] font-semibold text-muted-foreground">{d.day}</span>
               </div>
             ))}
           </div>
