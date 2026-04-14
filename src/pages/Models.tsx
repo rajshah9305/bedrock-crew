@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 const ICON_MAP: Record<string, React.ElementType> = { brain: Brain, zap: Zap, database: Database };
-const AWS_REGIONS = ["us-east-1", "us-east-2", "us-west-2", "eu-west-1", "eu-central-1", "ap-southeast-1", "ap-northeast-1"];
+const PROVIDER_COLORS: Record<string, string> = { Google: "text-blue-500", OpenAI: "text-green-500" };
 
 const Models = () => {
   const queryClient = useQueryClient();
@@ -37,14 +37,6 @@ const Models = () => {
     },
   });
 
-  const { data: awsConfig } = useQuery({
-    queryKey: ["aws_config"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("aws_config").select("*").limit(1).single();
-      if (error) throw error;
-      return data;
-    },
-  });
 
   const toggleModel = useMutation({
     mutationFn: async ({ id, newStatus }: { id: string; newStatus: string }) => {
@@ -64,21 +56,12 @@ const Models = () => {
     onError: (err: Error) => { toast({ title: "Error", description: err.message, variant: "destructive" }); },
   });
 
-  const updateRegion = useMutation({
-    mutationFn: async (region: string) => {
-      if (!awsConfig) return;
-      const { error } = await supabase.from("aws_config").update({ region }).eq("id", awsConfig.id);
-      if (error) throw error;
-    },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["aws_config"] }); toast({ title: "AWS region updated" }); },
-  });
-
   const testModel = async (modelId: string, bedrockModelId: string) => {
     setTestingModelId(modelId);
     setTestResult(null);
     try {
       const { data, error } = await supabase.functions.invoke("bedrock-invoke", {
-        body: { model_id: bedrockModelId, prompt: testPrompt, region: awsConfig?.region || "us-east-1" },
+        body: { model_id: bedrockModelId, prompt: testPrompt },
       });
       if (error) throw error;
       setTestResult(data?.error ? `❌ ${data.error}` : data?.output || "No output");
@@ -104,7 +87,7 @@ const Models = () => {
       <div className="flex items-center justify-between animate-fade-in">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Models & Settings</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Manage AWS Bedrock AI models</p>
+          <p className="text-sm text-muted-foreground mt-0.5">Manage AI models and agent configuration</p>
         </div>
         <Button variant="outline" size="sm" className="text-xs" onClick={() => queryClient.invalidateQueries()}>
           <RefreshCw className="mr-1.5 h-3.5 w-3.5" />Refresh
@@ -196,23 +179,22 @@ const Models = () => {
         </Card>
 
         <Card className="p-5 glass hover:shadow-elevated transition-all animate-fade-in-up" style={{ animationDelay: "480ms", animationFillMode: "backwards" }}>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">API Settings</h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">Platform Info</h3>
           <div className="space-y-4">
-            <div>
-              <Label className="text-xs font-bold mb-1.5 block">AWS Region</Label>
-              <Select value={awsConfig?.region || "us-east-1"} onValueChange={(val) => updateRegion.mutate(val)}>
-                <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-                <SelectContent>{AWS_REGIONS.map((r) => (<SelectItem key={r} value={r}>{r}</SelectItem>))}</SelectContent>
-              </Select>
+            <div className="p-3 rounded-xl bg-primary/5 border border-primary/10">
+              <p className="text-xs font-bold text-primary">✓ AI Gateway Connected</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">All models are routed through the AI gateway. No external API keys required.</p>
             </div>
             <div>
-              <Label className="text-xs font-bold mb-1.5 block">Access Key ID</Label>
-              <div className="p-2.5 rounded-lg bg-secondary/50 text-xs font-mono text-muted-foreground">AKIA••••••••••••</div>
-              <p className="text-[10px] text-muted-foreground mt-1">Managed via Cloud secrets</p>
+              <Label className="text-xs font-bold mb-1.5 block">Active Models</Label>
+              <p className="text-2xl font-extrabold">{activeModels.length} <span className="text-sm font-normal text-muted-foreground">/ {models.length}</span></p>
             </div>
-            <div className="p-3 rounded-xl border border-warning/20 bg-warning/5">
-              <p className="text-xs font-bold text-warning">⚠️ AWS Credentials</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Add AWS credentials as Cloud secrets to enable Bedrock.</p>
+            <div>
+              <Label className="text-xs font-bold mb-1.5 block">Supported Providers</Label>
+              <div className="flex gap-2">
+                <span className="text-[10px] px-2 py-1 rounded-full bg-blue-500/10 text-blue-500 font-bold">Google</span>
+                <span className="text-[10px] px-2 py-1 rounded-full bg-green-500/10 text-green-500 font-bold">OpenAI</span>
+              </div>
             </div>
           </div>
         </Card>
